@@ -1,0 +1,469 @@
+{
+  "name": "ai-apparatus-marketplace",
+  "owner": {
+    "name": "GS Singh",
+    "email": "gs.init.mail@gmail.com"
+  },
+  "metadata": {
+    "description": "Open Cursor marketplace: shared IDE skills and optional MCP servers. Fork and customize for your org."
+  },
+  "plugins": [
+    {
+      "name": "create-pr",
+      "source": "marketplace/beta/skills/create-pr",
+      "description": "Create well-structured GitHub pull requests with conventional formatting and team-specific context.",
+      "version": "1.4.0",
+      "category": "workflow",
+      "tags": [
+        "git",
+        "pull-request",
+        "github",
+        "jira"
+      ]
+    },
+    {
+      "name": "cursor-skill-generator",
+      "source": "marketplace/beta/skills/cursor-skill-generator",
+      "description": "Scaffold and create new Cursor skills for this ai-apparatus marketplace.",
+      "version": "1.0.0",
+      "category": "tooling",
+      "tags": [
+        "skill",
+        "scaffold",
+        "marketplace",
+        "meta"
+      ]
+    },
+    {
+      "name": "incident-responder",
+      "source": "marketplace/beta/skills/incident-responder",
+      "description": "Guide structured incident triage and response for microservices.",
+      "version": "1.0.0",
+      "category": "operations",
+      "tags": [
+        "incident",
+        "triage",
+        "production",
+        "eks",
+        "kubernetes"
+      ]
+    },
+    {
+      "name": "release-prep",
+      "source": "marketplace/beta/skills/release-prep",
+      "description": "Prepare releases with changelog generation, pre-flight checks, and deployment checklists.",
+      "version": "1.0.0",
+      "category": "workflow",
+      "tags": [
+        "release",
+        "changelog",
+        "deployment",
+        "semver"
+      ]
+    },
+    {
+      "name": "docker-hardener",
+      "source": "marketplace/beta/skills/docker-hardener",
+      "description": "Audit and harden Dockerfiles for security, performance, and best practices.",
+      "version": "1.0.0",
+      "category": "security",
+      "tags": [
+        "docker",
+        "security",
+        "dockerfile",
+        "container"
+      ]
+    },
+    {
+      "name": "code-reviewer",
+      "source": "marketplace/beta/skills/code-reviewer",
+      "description": "Perform thorough code reviews across your multi-stack codebase.",
+      "version": "1.0.0",
+      "category": "quality",
+      "tags": [
+        "review",
+        "python",
+        "ruby",
+        "react",
+        "node",
+        "terraform"
+      ]
+    },
+    {
+      "name": "terraform-reviewer",
+      "source": "marketplace/beta/skills/terraform-reviewer",
+      "description": "Review Terraform changes for safety, security, and best practices.",
+      "version": "1.0.0",
+      "category": "security",
+      "tags": [
+        "terraform",
+        "infrastructure",
+        "iac",
+        "aws",
+        "security"
+      ]
+    },
+    {
+      "name": "service-scaffolder",
+      "source": "marketplace/beta/skills/service-scaffolder",
+      "description": "Scaffold new microservices with standard project structure and boilerplate.",
+      "version": "1.0.0",
+      "category": "tooling",
+      "tags": [
+        "scaffold",
+        "microservice",
+        "fastapi",
+        "boilerplate"
+      ]
+    },
+    {
+      "name": "dependency-auditor",
+      "source": "marketplace/beta/skills/dependency-auditor",
+      "description": "Audit dependencies for vulnerabilities, outdated versions, and cross-service version drift.",
+      "version": "1.0.0",
+      "category": "security",
+      "tags": [
+        "dependencies",
+        "vulnerabilities",
+        "audit",
+        "pip",
+        "npm",
+        "bundler"
+      ]
+    },
+    {
+      "name": "migration-helper",
+      "source": "marketplace/beta/skills/migration-helper",
+      "description": "Review database migrations for safety, performance, and rollback readiness.",
+      "version": "1.0.0",
+      "category": "quality",
+      "tags": [
+        "database",
+        "migration",
+        "postgresql",
+        "rails",
+        "alembic"
+      ]
+    },
+    {
+      "name": "env-config-manager",
+      "source": "marketplace/beta/skills/env-config-manager",
+      "description": "Validate environment variable configurations across internal services.",
+      "version": "1.0.0",
+      "category": "operations",
+      "tags": [
+        "env",
+        "config",
+        "environment",
+        "validation"
+      ]
+    },
+    {
+      "name": "api-contract-validator",
+      "source": "marketplace/beta/skills/api-contract-validator",
+      "description": "Validate API contract changes for backward compatibility across services.",
+      "version": "1.0.0",
+      "category": "quality",
+      "tags": [
+        "api",
+        "graphql",
+        "openapi",
+        "contract",
+        "compatibility"
+      ]
+    },
+    {
+      "name": "log-analyzer",
+      "source": "marketplace/beta/skills/log-analyzer",
+      "description": "Analyze application logs to identify error patterns and correlate across services.",
+      "version": "1.0.0",
+      "category": "operations",
+      "tags": [
+        "logs",
+        "debugging",
+        "cloudwatch",
+        "eks",
+        "errors"
+      ]
+    },
+    {
+      "name": "test-generator",
+      "source": "marketplace/beta/skills/test-generator",
+      "description": "Generate tests for existing code across Python, Ruby, and JavaScript stacks.",
+      "version": "1.0.0",
+      "category": "quality",
+      "tags": [
+        "testing",
+        "pytest",
+        "rspec",
+        "jest",
+        "coverage"
+      ]
+    },
+    {
+      "name": "prompt-engineer",
+      "source": "marketplace/beta/skills/prompt-engineer",
+      "description": "Review and optimize LLM prompts for conversational AI features.",
+      "version": "1.0.0",
+      "category": "ai-ml",
+      "tags": [
+        "llm",
+        "prompts",
+        "openai",
+        "langchain",
+        "llm-gateway"
+      ]
+    },
+    {
+      "name": "ml-model-reviewer",
+      "source": "marketplace/beta/skills/ml-model-reviewer",
+      "description": "Review ML model training code, evaluation metrics, and feature engineering.",
+      "version": "1.0.0",
+      "category": "ai-ml",
+      "tags": [
+        "ml",
+        "models",
+        "training",
+        "evaluation",
+        "ml-serving"
+      ]
+    },
+    {
+      "name": "k8s-manifest-reviewer",
+      "source": "marketplace/beta/skills/k8s-manifest-reviewer",
+      "description": "Review Kubernetes manifests for production readiness and best practices.",
+      "version": "1.0.0",
+      "category": "operations",
+      "tags": [
+        "kubernetes",
+        "eks",
+        "manifests",
+        "deployment",
+        "security"
+      ]
+    },
+    {
+      "name": "cloudformation-to-terraform",
+      "source": "marketplace/beta/skills/cloudformation-to-terraform",
+      "description": "Assist migrating AWS CloudFormation stacks to Terraform modules.",
+      "version": "1.0.0",
+      "category": "infrastructure",
+      "tags": [
+        "cloudformation",
+        "terraform",
+        "migration",
+        "aws",
+        "iac"
+      ]
+    },
+    {
+      "name": "cost-optimizer",
+      "source": "marketplace/beta/skills/cost-optimizer",
+      "description": "Analyze Terraform and Kubernetes configurations for AWS cost savings.",
+      "version": "1.0.0",
+      "category": "operations",
+      "tags": [
+        "cost",
+        "optimization",
+        "aws",
+        "savings",
+        "right-sizing"
+      ]
+    },
+    {
+      "name": "secret-scanner",
+      "source": "marketplace/beta/skills/secret-scanner",
+      "description": "Deep scan repositories for leaked secrets, API keys, tokens, and credentials.",
+      "version": "1.0.0",
+      "category": "security",
+      "tags": [
+        "secrets",
+        "security",
+        "scanning",
+        "credentials",
+        "leaks"
+      ]
+    },
+    {
+      "name": "iam-policy-generator",
+      "source": "marketplace/beta/skills/iam-policy-generator",
+      "description": "Generate least-privilege IAM policies by analyzing service code for AWS SDK calls.",
+      "version": "1.0.0",
+      "category": "security",
+      "tags": [
+        "iam",
+        "aws",
+        "security",
+        "least-privilege",
+        "policies"
+      ]
+    },
+    {
+      "name": "event-schema-validator",
+      "source": "marketplace/beta/skills/event-schema-validator",
+      "description": "Validate Kinesis and MSK event schemas for producer/consumer compatibility.",
+      "version": "1.0.0",
+      "category": "quality",
+      "tags": [
+        "events",
+        "kinesis",
+        "kafka",
+        "msk",
+        "schema",
+        "contract"
+      ]
+    },
+    {
+      "name": "snowflake-query-reviewer",
+      "source": "marketplace/beta/skills/snowflake-query-reviewer",
+      "description": "Review Snowflake SQL queries for performance, cost, and best practices.",
+      "version": "1.0.0",
+      "category": "quality",
+      "tags": [
+        "snowflake",
+        "sql",
+        "performance",
+        "warehouse",
+        "cost"
+      ]
+    },
+    {
+      "name": "codebase-explainer",
+      "source": "marketplace/beta/skills/codebase-explainer",
+      "description": "Generate architecture documentation, service maps, and onboarding guides from code.",
+      "version": "1.0.0",
+      "category": "documentation",
+      "tags": [
+        "documentation",
+        "architecture",
+        "onboarding",
+        "diagrams"
+      ]
+    },
+    {
+      "name": "runbook-generator",
+      "source": "marketplace/beta/skills/runbook-generator",
+      "description": "Generate operational runbooks with health checks, escalation paths, and troubleshooting steps.",
+      "version": "1.0.0",
+      "category": "operations",
+      "tags": [
+        "runbook",
+        "operations",
+        "on-call",
+        "troubleshooting"
+      ]
+    }
+  ],
+  "mcpServers": [
+    {
+      "name": "aws-api",
+      "source": "marketplace/beta/mcp-servers/aws-api",
+      "description": "Execute and explore AWS CLI commands directly from Cursor. Supports all AWS services.",
+      "version": "1.0.0",
+      "category": "infrastructure",
+      "tags": [
+        "aws",
+        "cli",
+        "ec2",
+        "s3",
+        "eks",
+        "iam",
+        "rds",
+        "cloudwatch"
+      ]
+    },
+    {
+      "name": "atlassian",
+      "source": "marketplace/beta/mcp-servers/atlassian",
+      "description": "Jira tickets, Confluence docs, and Compass services via Atlassian Rovo.",
+      "version": "1.0.0",
+      "category": "workflow",
+      "tags": [
+        "atlassian",
+        "jira",
+        "confluence",
+        "tickets"
+      ]
+    },
+    {
+      "name": "context7",
+      "source": "marketplace/beta/mcp-servers/context7",
+      "description": "Live library documentation fetched directly into context.",
+      "version": "1.0.0",
+      "category": "documentation",
+      "tags": [
+        "docs",
+        "libraries",
+        "documentation",
+        "context"
+      ]
+    },
+    {
+      "name": "code-doc-gen",
+      "source": "marketplace/beta/mcp-servers/code-doc-gen",
+      "description": "Automated documentation generation from code analysis.",
+      "version": "1.0.0",
+      "category": "documentation",
+      "tags": [
+        "documentation",
+        "code-analysis",
+        "automation"
+      ]
+    },
+    {
+      "name": "git-repo-research",
+      "source": "marketplace/beta/mcp-servers/git-repo-research",
+      "description": "Semantic code search and repository analysis.",
+      "version": "1.0.0",
+      "category": "tooling",
+      "tags": [
+        "git",
+        "search",
+        "code-analysis",
+        "research"
+      ]
+    },
+    {
+      "name": "github",
+      "source": "marketplace/beta/mcp-servers/github",
+      "description": "GitHub repository management, issues, PRs, and code search.",
+      "version": "1.0.0",
+      "category": "workflow",
+      "tags": [
+        "github",
+        "git",
+        "pull-request",
+        "issues",
+        "code-search"
+      ]
+    },
+    {
+      "name": "playwright",
+      "source": "marketplace/beta/mcp-servers/playwright",
+      "description": "Browser automation via structured accessibility snapshots for testing and interaction.",
+      "version": "1.0.0",
+      "category": "testing",
+      "tags": [
+        "playwright",
+        "browser",
+        "testing",
+        "e2e",
+        "automation"
+      ]
+    },
+    {
+      "name": "cypress",
+      "source": "marketplace/beta/mcp-servers/cypress",
+      "description": "Cypress Cloud test results, flaky test detection, and failure triage.",
+      "version": "1.0.0",
+      "category": "testing",
+      "tags": [
+        "cypress",
+        "testing",
+        "e2e",
+        "ci",
+        "flaky-tests"
+      ]
+    }
+  ]
+}
