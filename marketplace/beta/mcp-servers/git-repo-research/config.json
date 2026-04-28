@@ -1,0 +1,9 @@
+{
+ "awslabs.git-repo-research-mcp-server": {
+ "command": "uvx",
+ "args": ["awslabs.git-repo-research-mcp-server@latest"],
+ "env": {
+ "FASTMCP_LOG_LEVEL": "ERROR"
+ }
+ }
+}
