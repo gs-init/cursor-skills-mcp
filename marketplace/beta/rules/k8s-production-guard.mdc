@@ -1,0 +1,67 @@
+---
+description: Safety guardrail — require explicit confirmation before destructive kubectl/Kubernetes operations in production.
+alwaysApply: true
+---
+
+# Kubernetes Production Guard
+
+Before executing ANY destructive or mutating `kubectl` command against a production cluster, you MUST pause and get explicit user confirmation.
+
+## Identifying production clusters
+
+A Kubernetes command targets production if ANY of these are true:
+
+- The context name contains `prd`, `prod`, or `production`
+- The namespace contains `prd`, `prod`, or `production`
+- The cluster ARN or name contains `prd`, `prod`, or `production`
+- The user explicitly says "production"
+- You cannot determine the target cluster — **treat as production**
+
+## Destructive operations (require confirmation in ALL environments)
+
+These are high-risk regardless of environment:
+
+- `kubectl delete` (any resource — pods, deployments, services, namespaces, PVCs)
+- `kubectl scale --replicas=0` (scales down to zero)
+- `kubectl drain`
+- `kubectl cordon`
+- `kubectl replace --force`
+- `kubectl rollout undo` (rollback)
+- `helm uninstall` / `helm delete`
+- `helm upgrade` in production
+
+## Mutating operations (require confirmation only in production)
+
+- `kubectl apply`, `kubectl create`, `kubectl patch`
+- `kubectl set image`, `kubectl set env`
+- `kubectl scale` (non-zero)
+- `kubectl rollout restart`
+- `kubectl exec` (interactive shell in production pods)
+- `kubectl edit`
+- `helm install`, `helm upgrade`
+
+## Read-only operations (no confirmation needed)
+
+- `kubectl get`, `kubectl describe`, `kubectl logs`
+- `kubectl top`, `kubectl cluster-info`
+- `kubectl config current-context`, `kubectl config get-contexts`
+- `helm list`, `helm status`, `helm get`
+
+## Required confirmation prompt
+
+> **KUBERNETES OPERATION — confirmation required**
+>
+> **Cluster/Context:** `{context or cluster name}`
+> **Namespace:** `{namespace}`
+> **Environment:** `{ENV}` (e.g., DEV, STAGING, PRODUCTION)
+> **Command:** `{full kubectl/helm command}`
+> **Impact:** `{what this will do, e.g., "deletes deployment web-app in production"}`
+>
+> Are you sure you want to proceed? (yes/no)
+
+## Rules
+
+- For `kubectl delete namespace` or `helm uninstall` in production, require **double confirmation**: ask the user to type `PRODUCTION` to confirm.
+- Never run `kubectl delete` with `--all` or `--all-namespaces` in production without listing the affected resources first.
+- Before `kubectl apply` in production, show a diff (`kubectl diff`) when possible.
+- Always verify the current context (`kubectl config current-context`) before running any mutating command and include it in the confirmation prompt.

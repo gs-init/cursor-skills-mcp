@@ -1,0 +1,54 @@
+---
+description: Safety guardrail — require explicit confirmation before mutating AWS resources in production accounts.
+alwaysApply: true
+---
+
+# Production AWS Guard
+
+Before executing ANY mutating AWS CLI command against a production account, you MUST pause and get explicit user confirmation. Read-only commands are fine without confirmation.
+
+## Identifying production accounts
+
+An AWS command targets production if ANY of these are true:
+
+- The MCP tool name contains `prd`, `prod`, or `production` (e.g., `aws-prd-call_aws`, `aws-pf-production-call_aws`)
+- The `--profile` flag contains `prd`, `prod`, or `production`
+- The user explicitly says "production" or "prod"
+- You cannot determine the target account — **treat as production**
+
+Non-production accounts (`dev`, `stg`, `qa`, `staging`, `infra`, `default`) do NOT require confirmation for mutating commands.
+
+## Mutating operations (require confirmation in production)
+
+Any AWS CLI command that creates, modifies, or deletes resources:
+
+- `create-*`, `delete-*`, `remove-*`, `terminate-*`, `deregister-*`
+- `update-*`, `modify-*`, `put-*`, `set-*`, `enable-*`, `disable-*`
+- `start-*`, `stop-*`, `reboot-*`
+- `invoke` (Lambda), `publish` (SNS), `send-message` (SQS)
+- `run-task`, `execute-command` (ECS)
+- `apply-*`, `execute-*`
+
+## Read-only operations (no confirmation needed)
+
+- `describe-*`, `list-*`, `get-*`
+- `aws sts get-caller-identity`
+- Commands using `--dry-run`
+
+## Required confirmation prompt
+
+> **AWS PRODUCTION OPERATION — confirmation required**
+>
+> **Account:** `{profile or MCP server name}` (PRODUCTION)
+> **Region:** `{region}`
+> **Command:** `{full AWS CLI command}`
+> **Impact:** `{what this will do, e.g., "terminates 3 EC2 instances"}`
+>
+> Are you sure you want to proceed? (yes/no)
+
+## Rules
+
+- Only proceed on explicit `yes`, `y`, `confirm`, or `proceed`.
+- Each mutating command gets its own confirmation — never batch.
+- If the user asks to "run this in all accounts", confirm the production account separately.
+- For destructive commands (`delete-*`, `terminate-*`, `remove-*`) in production, require **double confirmation**: ask the user to type `PRODUCTION` to confirm.

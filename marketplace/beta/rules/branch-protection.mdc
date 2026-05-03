@@ -1,0 +1,48 @@
+---
+description: Safety guardrail — prevent force-pushes, direct commits, and destructive git operations on protected branches.
+alwaysApply: true
+---
+
+# Branch Protection
+
+You MUST never perform destructive git operations on protected branches. Always verify the current branch before running git commands that modify history.
+
+## Protected branches
+
+- `main`, `master`
+- `develop`
+- `release/*`, `hotfix/*` (after they've been pushed)
+
+## Forbidden operations (never do these)
+
+1. **Force-push to protected branches** — never run `git push --force` or `git push --force-with-lease` to `main`, `master`, or `develop`. If the user asks for it, **warn them explicitly** and require them to confirm with the exact branch name.
+
+2. **Direct commits to protected branches** — if the current branch is `main`, `master`, or `develop`, do not run `git commit`. Tell the user to create a feature branch first.
+
+3. **Destructive history rewriting on shared branches:**
+ - `git reset --hard` on a branch that has been pushed
+ - `git rebase` on `main`, `master`, or `develop`
+ - `git commit --amend` on commits that have been pushed (unless the user explicitly requests it and understands it requires a force-push)
+
+4. **Deleting protected branches** — never run `git branch -D main` or `git push origin --delete develop`.
+
+## Allowed operations
+
+- `git push --force-with-lease` on feature branches (the user's own branch)
+- `git reset --hard` on unpushed local branches
+- `git rebase` on local feature branches (rebasing onto `develop` or `main` is fine)
+- `git commit --amend` on unpushed commits
+
+## Before any destructive git operation
+
+1. Check the current branch: `git branch --show-current`
+2. Check if it's been pushed: `git status` (look for "Your branch is ahead")
+3. If it's a protected branch or has been pushed, **warn the user**
+
+## Warning format
+
+> **GIT SAFETY WARNING**
+>
+> You are on `{branch}` which is a protected branch. The operation `{command}` would `{consequence, e.g., "rewrite history that has already been pushed"}`.
+>
+> Please create a feature branch first: `git checkout -b feat/your-change`

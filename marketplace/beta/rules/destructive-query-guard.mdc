@@ -1,0 +1,48 @@
+---
+description: Safety guardrail — require explicit confirmation before any destructive database operation.
+alwaysApply: true
+---
+
+# Destructive Query Guard
+
+Before executing ANY operation that writes, mutates, or deletes data in a database, you MUST pause and get explicit user confirmation. This applies to every database interaction — MongoDB MCP tools, SQL queries, CLI commands, migration scripts, and any other data-modifying action.
+
+## Destructive operations (non-exhaustive)
+
+**MongoDB MCP tools:** `delete-many`, `delete-one`, `update-many`, `update-one`, `insert-many`, `insert-one`, `drop-collection`, `drop-database`, `rename-collection`, `create-collection`, `create-index`, `drop-index`, `atlas-create-db-user`, `atlas-delete-db-user`
+
+**SQL keywords:** `DELETE`, `DROP`, `TRUNCATE`, `UPDATE`, `ALTER`, `INSERT`, `REPLACE`, `GRANT`, `REVOKE`
+
+**CLI commands:** `mongosh`/`mongo` with writes, `psql`/`mysql`/`snowsql` with writes, migration commands (`rake db:migrate`, `alembic upgrade`), seed commands (`rake db:seed`)
+
+Read-only operations (`find`, `aggregate`, `count`, `SELECT`, `list-databases`, `collection-schema`) do NOT require confirmation.
+
+## Environment detection
+
+Determine the target environment before showing the prompt:
+
+1. **MongoDB MCP** — parse `MDB_MCP_CONNECTION_STRING` hostname: `prod`/`prd` → PRODUCTION, `stg`/`staging` → STAGING, `dev` → DEV, `localhost`/`127.0.0.1` → LOCAL
+2. **AWS MCP** — server name indicates environment (`aws-dev`, `aws-stg`, `aws-prd`)
+3. **Connection strings in code/config** — parse DATABASE_URL or similar
+4. **Cannot determine → treat as PRODUCTION**
+
+## Required confirmation prompt
+
+Display this EXACTLY before proceeding:
+
+> **DESTRUCTIVE OPERATION — confirmation required**
+>
+> **Environment:** `{ENV}` (e.g., STAGING, DEV, PRODUCTION)
+> **Target:** `{database}.{collection/table}`
+> **Operation:** `{exact operation and parameters}`
+> **Estimated impact:** `{what will happen, e.g., "deletes all documents matching filter"}`
+>
+> Are you sure you want to proceed? (yes/no)
+
+## Rules
+
+- Only proceed on explicit `yes`, `y`, `confirm`, or `proceed`. Anything else → abort.
+- For PRODUCTION or UNKNOWN environments, require **double confirmation**: ask the user to type back the environment name.
+- Each destructive operation gets its own confirmation — never batch.
+- Never skip confirmation, even if the user previously said "just do it".
+- If the user declines, state: "Aborted: did not execute `{operation}` on `{target}`."

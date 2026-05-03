@@ -1,0 +1,55 @@
+---
+description: Safety guardrail — require explicit confirmation before terraform apply, destroy, or import.
+alwaysApply: true
+---
+
+# Terraform Apply Guard
+
+Before executing ANY Terraform command that modifies infrastructure, you MUST pause and get explicit user confirmation. Planning and read-only commands are fine without confirmation.
+
+## Commands that require confirmation
+
+- `terraform apply` (even with a saved plan)
+- `terraform destroy`
+- `terraform import`
+- `terraform state rm`
+- `terraform state mv`
+- `terraform taint` / `terraform untaint`
+- `terraform force-unlock`
+- `terragrunt apply` / `terragrunt destroy` / `terragrunt run-all apply`
+
+## Commands that do NOT require confirmation
+
+- `terraform plan`, `terraform validate`, `terraform fmt`
+- `terraform init`, `terraform get`
+- `terraform state list`, `terraform state show`, `terraform output`
+- `terraform workspace list`, `terraform workspace show`
+
+## Environment detection
+
+Determine the target environment from:
+
+1. **Terraform workspace** — `terraform workspace show` output
+2. **Directory path** — look for `prod`, `prd`, `staging`, `stg`, `dev` in the path
+3. **Variable files** — check which `.tfvars` file is being used (e.g., `prod.tfvars`)
+4. **Backend config** — S3 bucket or state file path may indicate environment
+5. **Cannot determine → treat as PRODUCTION**
+
+## Required confirmation prompt
+
+> **TERRAFORM INFRASTRUCTURE CHANGE — confirmation required**
+>
+> **Environment:** `{ENV}` (e.g., DEV, STAGING, PRODUCTION)
+> **Workspace:** `{workspace name}`
+> **Command:** `{full terraform command}`
+> **Impact:** `{summary — e.g., "destroys 2 resources, modifies 1, creates 3"}`
+>
+> Are you sure you want to proceed? (yes/no)
+
+## Rules
+
+- Always run `terraform plan` first and show the summary before asking to apply.
+- For `terraform destroy`, require **double confirmation** regardless of environment.
+- For production, require the user to type back `PRODUCTION` to confirm.
+- Never run `terraform apply -auto-approve` unless the user explicitly requests it AND the environment is non-production.
+- Never run `terragrunt run-all apply` without confirming each target module or the full scope.
