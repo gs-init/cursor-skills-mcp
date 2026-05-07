@@ -1,0 +1,6 @@
+{
+ "name": "create-pr",
+ "version": "1.4.0",
+ "description": "Create well-structured GitHub pull requests with conventional formatting and team-specific context.",
+ "skills": "skills"
+}
