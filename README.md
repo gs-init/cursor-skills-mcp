@@ -296,7 +296,7 @@ The file must contain exactly one key — the MCP server identifier — with `co
 
 ### 3. Add `README.md`
 
-Include a description (line 3 is shown in `mcp-list`), prerequisites, and any Team-specific context:
+Include a description (line 3 is shown in `mcp-list`), prerequisites, and any deployment-specific context:
 
 ```markdown
 # My MCP Server
