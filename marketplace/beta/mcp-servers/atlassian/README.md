@@ -8,8 +8,8 @@ Official Atlassian Rovo MCP server for Jira tickets, Confluence docs, and Compas
 
 ## Setup
 
-After installing via `mcp-install atlassian`, restart Cursor. On first use, a browser window will open to authorize with your Atlassian account via OAuth.
+After installing via `mcp-install atlassian`, restart your IDE or agent. On first use, a browser window will open to authorize with your Atlassian account via OAuth.
 
 ## Typical usage
 
-Enables the Cursor agent to look up Jira tickets (e.g. PROJ-* issues), read Confluence documentation, and reference project context directly from chat. Useful with the `create-pr` skill for linking JIRA tickets to PRs.
+Enables your coding agent to look up Jira tickets (e.g. PROJ-* issues), read Confluence documentation, and reference project context from chat. Useful with the `create-pr` skill for linking JIRA tickets to PRs.

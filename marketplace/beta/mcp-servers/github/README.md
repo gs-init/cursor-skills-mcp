@@ -16,14 +16,14 @@ GitHub's official MCP server for repository management, issues, PRs, and code se
 ~/.local/share/ai-apparatus/scripts/install.sh mcp-install github
 ```
 
-3. Update the token in `~/.cursor/mcp.json`:
+3. Update the token in your MCP JSON (path depends on `AI_APPARATUS_AGENT`; run `install.sh mcp-list`).
 
 ```json
 "Authorization": "Bearer ghp_your_actual_token_here"
 ```
 
-4. Restart Cursor.
+4. Restart your IDE or agent.
 
 ## Typical usage
 
-Enables the Cursor agent to search code, manage PRs, create issues, and browse repositories across your GitHub organization directly from chat.
+Enables your coding agent to search code, manage PRs, create issues, and browse repositories across your GitHub organization from chat.

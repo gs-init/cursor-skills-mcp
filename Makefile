@@ -74,7 +74,7 @@ test-skill: ## Test a skill (SKILL=create-pr CHANNEL=stable)
 	TMP=$$(mktemp -d); \
 	ln -s "$$(cd "$$DIR" && pwd)" "$$TMP/$$SKILL"; \
 	echo "    Simulated symlink: $$TMP/$$SKILL → $$DIR"; \
-	(ls "$$TMP/$$SKILL/SKILL.md" >/dev/null 2>&1 || ls "$$TMP/$$SKILL/skills/$$SKILL/SKILL.md" >/dev/null 2>&1) && echo "    Cursor would discover SKILL.md"; \
+	(ls "$$TMP/$$SKILL/SKILL.md" >/dev/null 2>&1 || ls "$$TMP/$$SKILL/skills/$$SKILL/SKILL.md" >/dev/null 2>&1) && echo "    A compatible agent would discover SKILL.md at this path"; \
 	rm -rf "$$TMP"; \
 	echo ""; \
 	echo "    PASS"
@@ -106,22 +106,11 @@ list: ## List all available skills and MCP servers
 		if [ "$$found" -eq 0 ]; then echo "    (none)"; fi; \
 	done
 
-sync: ## Sync skills to ~/.cursor/skills via symlinks
+sync: ## Sync skills/rules via install.sh (respects AI_APPARATUS_AGENT)
 	@bash scripts/install.sh update
 
-clean: ## Remove symlinks created by this marketplace
-	@echo "Removing symlinked skills..."
-	@for ch in stable beta; do \
-		for d in $(MARKETPLACE)/$$ch/skills/*/; do \
-			[ -d "$$d" ] || continue; \
-			name=$$(basename "$$d"); \
-			target="$$HOME/.cursor/skills/$$name"; \
-			if [ -L "$$target" ]; then \
-				rm "$$target" && echo "  Removed: $$name"; \
-			fi; \
-		done; \
-	done
-	@echo "Done."
+clean: ## Remove symlinked skills and rules (same paths as install.sh)
+	@bash scripts/install.sh clean-links
 
 # ── MCP server targets ──────────────────────────────────────────────────────
 

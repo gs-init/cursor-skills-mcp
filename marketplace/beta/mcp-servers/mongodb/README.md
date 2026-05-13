@@ -15,7 +15,7 @@ After installing, add your connection string to ``~/.config/ai-apparatus/credent
 mongodb_connection_string: "mongodb+srv://user:pass@cluster.mongodb.net/mydb"
 ```
 
-The install script injects it as `MDB_MCP_CONNECTION_STRING` in `~/.cursor/mcp.json`.
+The install script injects it as `MDB_MCP_CONNECTION_STRING` into your MCP config (see `install.sh mcp-list` for the active file path).
 
 If you don't set a connection string, the server starts without one and the agent can still use Atlas API tools (with service account credentials) or connect on demand.
 

@@ -1,6 +1,6 @@
 # AWS API MCP Server
 
-Execute and explore AWS CLI commands directly from Cursor. Supports all AWS services.
+Execute and explore AWS CLI commands from your coding agent. Supports all AWS services.
 
 ## Prerequisites
 
@@ -16,7 +16,7 @@ Execute and explore AWS CLI commands directly from Cursor. Supports all AWS serv
 
 ## Configuration
 
-Optional env vars you can add to `~/.cursor/mcp.json` after installing:
+Optional env vars you can add to your MCP JSON after installing:
 
 | Variable | Default | Description |
 |----------|---------|-------------|
@@ -26,7 +26,7 @@ Optional env vars you can add to `~/.cursor/mcp.json` after installing:
 
 ## Multiple AWS accounts
 
-You can add one instance per AWS profile to work across multiple accounts. After running `mcp-install aws-api`, manually add extra entries to `~/.cursor/mcp.json` for each profile:
+You can add one instance per AWS profile to work across multiple accounts. After running `mcp-install aws-api`, manually add extra entries to your MCP JSON for each profile:
 
 ```json
 {
@@ -61,7 +61,7 @@ You can add one instance per AWS profile to work across multiple accounts. After
 
 Each entry gets its own name (e.g. `aws-dev`, `aws-stg`, `aws-prd`) and points to a different AWS profile via `AWS_API_MCP_PROFILE_NAME`. The agent can then target the right account when you say things like "list EC2 instances in dev" or "check CloudWatch alarms in production".
 
-Make sure you've run `aws sso login --profile <profile>` for each profile before starting Cursor.
+Make sure you've run `aws sso login --profile <profile>` for each profile before starting your agent session.
 
 ## Typical usage
 

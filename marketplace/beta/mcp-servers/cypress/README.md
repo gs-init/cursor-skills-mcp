@@ -1,6 +1,6 @@
 # Cypress Cloud MCP Server
 
-Access Cypress Cloud test results, flaky test detection, and failure details directly from Cursor.
+Access Cypress Cloud test results, flaky test detection, and failure details from your coding agent.
 
 ## Prerequisites
 
@@ -25,7 +25,7 @@ Access Cypress Cloud test results, flaky test detection, and failure details dir
 cypress_pat: "cyp_xxxxxxxxxxxxxxxx"
 ```
 
-The install script injects the token into `~/.cursor/mcp.json` automatically.
+The install script injects the token into your MCP config automatically.
 
 ## Rate limits
 

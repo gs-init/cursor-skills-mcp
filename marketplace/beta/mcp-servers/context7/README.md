@@ -1,6 +1,6 @@
 # Context7 MCP Server
 
-Live library documentation fetched directly into Cursor context -- eliminates hallucinated APIs.
+Live library documentation fetched directly into agent context — helps avoid hallucinated APIs.
 
 ## Prerequisites
 
@@ -8,7 +8,7 @@ Live library documentation fetched directly into Cursor context -- eliminates ha
 
 ## Setup
 
-Works out of the box with no API key. For higher rate limits, get a free key at https://context7.com/dashboard and add to `~/.cursor/mcp.json`:
+Works out of the box with no API key. For higher rate limits, get a free key at https://context7.com/dashboard and add it to your MCP config:
 
 ```json
 "env": {

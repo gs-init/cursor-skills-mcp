@@ -5,7 +5,7 @@
     "email": "gs.init.mail@gmail.com"
   },
   "metadata": {
-    "description": "Open Cursor marketplace: shared IDE skills and optional MCP servers. Fork and customize for your org."
+    "description": "Open AI-agent marketplace: shared skills (SKILL.md) and optional MCP servers. Works with Cursor, Claude, VS Code / Copilot, or custom paths."
   },
   "plugins": [
     {
@@ -24,7 +24,7 @@
     {
       "name": "cursor-skill-generator",
       "source": "marketplace/beta/skills/cursor-skill-generator",
-      "description": "Scaffold and create new Cursor skills for this ai-apparatus marketplace.",
+      "description": "Scaffold and register new marketplace skills (SKILL.md) for Cursor, Claude Code, or other agents using this repo.",
       "version": "1.0.0",
       "category": "tooling",
       "tags": [
@@ -358,7 +358,7 @@
     {
       "name": "aws-api",
       "source": "marketplace/beta/mcp-servers/aws-api",
-      "description": "Execute and explore AWS CLI commands directly from Cursor. Supports all AWS services.",
+      "description": "Execute and explore AWS CLI commands from your coding agent. Supports all AWS services.",
       "version": "1.0.0",
       "category": "infrastructure",
       "tags": [

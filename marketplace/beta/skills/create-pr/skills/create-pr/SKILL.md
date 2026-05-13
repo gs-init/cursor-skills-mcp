@@ -39,7 +39,7 @@ All steps below apply to **one repository at a time** — the current **PR targe
 
 0. **Multi-repository workspace — discover candidate repos and confirm targets**
 
- - **Workspace roots:** Use Cursor multi-root workspace folders when available; otherwise ask the user which top-level paths to scan, or scan from the directory they indicate (e.g. a parent that contains several clones).
+ - **Workspace roots:** Use your editor’s multi-root workspace folders when available (e.g. VS Code, Cursor); otherwise ask the user which top-level paths to scan, or scan from the directory they indicate (e.g. a parent that contains several clones).
  - Run:
 
  ```bash

@@ -1,11 +1,11 @@
 ---
 name: cursor-skill-generator
-description: Scaffold and create new Cursor skills for this ai-apparatus marketplace. Use when the user asks to create a new skill, scaffold a skill, add a skill to the marketplace, or build an agent skill.
+description: Scaffold and create new marketplace skills (SKILL.md) for ai-apparatus. Use when the user asks to create a new skill, scaffold a skill, add a skill to the marketplace, or build an agent skill.
 ---
 
-# Cursor skill generator
+# Skill generator (marketplace)
 
-Scaffolds, validates, and registers new Cursor IDE skills in this ai-apparatus marketplace.
+Scaffolds, validates, and registers new **skills** (`SKILL.md`) in this marketplace for Cursor, Claude Code, or any agent that loads the same instruction layout.
 
 ## Prerequisites
 
@@ -85,14 +85,11 @@ bash <skill-path>/scripts/scaffold.sh <skill-name> [category]
  ```
  Fix any issues reported.
 
-7. **Test locally**:
+7. **Test locally** — symlink into your agent’s skills directory (see `install.sh list` for the path). Example for the default Cursor preset:
  ```bash
  ln -sf "$(pwd)/marketplace/beta/skills/<skill-name>" ~/.cursor/skills/<skill-name>
  ```
- Open a new Cursor session, trigger the skill, verify it works. Then clean up:
- ```bash
- rm ~/.cursor/skills/<skill-name>
- ```
+ Open a new agent session, trigger the skill, verify it works. Then clean up (remove that symlink).
 
 8. **Create a PR** using the `create-pr` skill or manually:
  ```bash

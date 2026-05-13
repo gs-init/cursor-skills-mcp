@@ -4,10 +4,14 @@ set -euo pipefail
 REPO_URL="https://github.com/gs-init/ai-apparatus.git"
 BRANCH="main"
 REPO_DIR="${AI_APPARATUS_DIR:-$HOME/.local/share/ai-apparatus}"
-SKILLS_DIR="$HOME/.cursor/skills"
-RULES_DIR="$HOME/.cursor/rules"
-MCP_CONFIG="$HOME/.cursor/mcp.json"
 CREDENTIALS_FILE="${AI_APPARATUS_CREDENTIALS:-$HOME/.config/ai-apparatus/credentials.yml}"
+AGENT_STATE_DIR="$HOME/.config/ai-apparatus"
+AGENT_STATE_FILE="$AGENT_STATE_DIR/agent"
+
+# Installed paths (set by _agent_resolve_paths)
+SKILLS_DIR=""
+RULES_DIR=""
+MCP_CONFIG=""
 
 GREEN='\033[0;32m'
 BLUE='\033[0;34m'
@@ -17,6 +21,108 @@ NC='\033[0m'
 ok() { echo -e "${GREEN}[ai-apparatus]${NC} $1"; }
 info() { echo -e "${BLUE}[ai-apparatus]${NC} $1"; }
 err() { echo -e "${RED}[ai-apparatus]${NC} $1"; }
+
+_persist_agent() {
+ mkdir -p "$AGENT_STATE_DIR"
+ printf '%s\n' "${AI_APPARATUS_AGENT:-cursor}" > "$AGENT_STATE_FILE"
+}
+
+_load_persisted_agent() {
+ if [ -n "${AI_APPARATUS_AGENT:-}" ]; then
+ return 0
+ fi
+ if [ -f "$AGENT_STATE_FILE" ]; then
+ local v
+ v="$(head -1 "$AGENT_STATE_FILE" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+ [ -n "$v" ] && AI_APPARATUS_AGENT="$v"
+ fi
+}
+
+_uname_s() {
+ uname -s 2>/dev/null || printf '%s' "Linux"
+}
+
+# shellcheck disable=SC2034
+_agent_resolve_paths() {
+ local agent="${AI_APPARATUS_AGENT:-cursor}"
+ local skills="" rules="" mcp="" os
+ os=$(_uname_s)
+
+ case "$agent" in
+ cursor)
+ skills="$HOME/.cursor/skills"
+ rules="$HOME/.cursor/rules"
+ mcp="$HOME/.cursor/mcp.json"
+ ;;
+ claude-desktop)
+ skills="${HOME}/.config/ai-apparatus/skills"
+ rules="${HOME}/.config/ai-apparatus/rules"
+ if [ "$os" = "Darwin" ]; then
+ mcp="${HOME}/Library/Application Support/Claude/claude_desktop_config.json"
+ else
+ mcp="${HOME}/.config/Claude/claude_desktop_config.json"
+ fi
+ ;;
+ claude-code)
+ skills="${HOME}/.claude/skills"
+ rules="${HOME}/.claude/rules"
+ mcp="${HOME}/.claude.json"
+ ;;
+ vscode|copilot|github-copilot)
+ skills="${HOME}/.config/ai-apparatus/skills"
+ rules="${HOME}/.config/ai-apparatus/rules"
+ if [ "$os" = "Darwin" ]; then
+ mcp="${HOME}/Library/Application Support/Code/User/mcp.json"
+ else
+ mcp="${HOME}/.config/Code/User/mcp.json"
+ fi
+ ;;
+ generic)
+ skills="${HOME}/.config/ai-apparatus/skills"
+ rules="${HOME}/.config/ai-apparatus/rules"
+ mcp="${HOME}/.config/ai-apparatus/mcp.json"
+ ;;
+ *)
+ info "Unknown AI_APPARATUS_AGENT='$agent'; using generic paths under ~/.config/ai-apparatus/"
+ AI_APPARATUS_AGENT="generic"
+ skills="${HOME}/.config/ai-apparatus/skills"
+ rules="${HOME}/.config/ai-apparatus/rules"
+ mcp="${HOME}/.config/ai-apparatus/mcp.json"
+ ;;
+ esac
+
+ SKILLS_DIR="${AI_APPARATUS_SKILLS_DIR:-$skills}"
+ RULES_DIR="${AI_APPARATUS_RULES_DIR:-$rules}"
+ MCP_CONFIG="${AI_APPARATUS_MCP_CONFIG:-$mcp}"
+}
+
+_agent_init() {
+ _load_persisted_agent
+ AI_APPARATUS_AGENT="${AI_APPARATUS_AGENT:-cursor}"
+ _agent_resolve_paths
+}
+
+_restart_hint() {
+ case "${AI_APPARATUS_AGENT:-cursor}" in
+ cursor)
+ info "Restart Cursor to apply MCP changes."
+ ;;
+ claude-desktop)
+ info "Restart Claude Desktop to apply MCP changes."
+ ;;
+ claude-code)
+ info "Restart Claude Code or reload MCP in your session to apply changes."
+ ;;
+ vscode|copilot|github-copilot)
+ info "Reload VS Code (or restart) to apply MCP changes."
+ ;;
+ *)
+ info "Restart your editor or agent to apply MCP changes."
+ ;;
+ esac
+}
+
+_agent_init
 
 # ── Clone ────────────────────────────────────────────────────────────────────
 
@@ -142,14 +248,19 @@ link_rules() {
  fi
 }
 
-# ── Session hook ─────────────────────────────────────────────────────────────
+# ── Session hook (Cursor only) ────────────────────────────────────────────────
 #
-# Installs a Cursor sessionStart hook that runs on every new agent session.
-# On each session start, it pulls the latest repo and re-links any new skills.
-# This is how developers automatically get new skills without doing anything.
+# Cursor reads ~/.cursor/hooks/*.json and runs sessionStart before each agent
+# session. Other products should run `install.sh update` from cron, a git hook,
+# or your own launcher.
 #
 
 install_hook() {
+ if [ "${AI_APPARATUS_AGENT:-cursor}" != "cursor" ]; then
+ info "Skipping session hook (Cursor-only). For ${AI_APPARATUS_AGENT:-unknown}, re-run: ${REPO_DIR}/scripts/install.sh update after pulls."
+ return 0
+ fi
+
  local hooks_dir="$HOME/.cursor/hooks"
  local hooks_file="$hooks_dir/ai-apparatus-sync.json"
 
@@ -159,7 +270,7 @@ install_hook() {
  "hooks": {
  "sessionStart": [
  {
- "command": "bash -c '${REPO_DIR}/scripts/install.sh update 2>/dev/null || true'"
+ "command": "bash -c 'export AI_APPARATUS_DIR=\"${REPO_DIR}\"; \"${REPO_DIR}/scripts/install.sh\" update 2>/dev/null || true'"
  }
  ]
  }
@@ -167,12 +278,13 @@ install_hook() {
 HOOK
 
  ok "Session hook installed at $hooks_file"
- info "Skills will auto-sync on every new Cursor session."
+ info "Skills will auto-sync on each new Cursor agent session."
 }
 
 # ── List ─────────────────────────────────────────────────────────────────────
 
 list() {
+ info "Agent: ${AI_APPARATUS_AGENT:-cursor} — skills dir: $SKILLS_DIR"
  for channel in stable beta; do
  local src="$REPO_DIR/marketplace/$channel/skills"
  [ -d "$src" ] || continue
@@ -198,7 +310,8 @@ list() {
 # Default path: ~/.config/ai-apparatus/credentials.yml (override with AI_APPARATUS_CREDENTIALS).
 # Holds PATs, API tokens, and AWS profile mappings for MCP injection.
 # mcp-install creates the file (with auto-detected AWS profiles) if missing.
-# Both mcp-install and the session hook inject values into ~/.cursor/mcp.json.
+# Tokens are merged into your agent's MCP config (see AI_APPARATUS_AGENT).
+# The Cursor session hook (when installed) re-applies credentials on each session.
 #
 
 _credentials_ensure() {
@@ -214,8 +327,8 @@ _credentials_ensure() {
 
  cat > "$CREDENTIALS_FILE" <<'HEADER'
 # ai-apparatus — MCP credential store (keep this file private; do not commit)
-# Tokens here are injected into ~/.cursor/mcp.json on mcp-install
-# and refreshed automatically on every new Cursor session.
+# Tokens here are merged into your MCP config on mcp-install and refresh
+# (Cursor: also on each session when the hook is installed).
 #
 # After editing, run: ~/.local/share/ai-apparatus/scripts/install.sh mcp-install --all
 
@@ -396,6 +509,7 @@ print('yes' if key in data.get('mcpServers', {}) else 'no')
 }
 
 mcp_list() {
+ info "MCP config file: $MCP_CONFIG"
  for channel in stable beta; do
  local src="$REPO_DIR/marketplace/$channel/mcp-servers"
  [ -d "$src" ] || continue
@@ -526,7 +640,7 @@ with open(mcp_path, 'w', encoding='utf-8') as f:
 
  ok "Updated $MCP_CONFIG ($count server(s) added)."
  _credentials_apply
- info "Restart Cursor to activate new MCP servers."
+ _restart_hint
 }
 
 # ── MCP remove ───────────────────────────────────────────────────────────────
@@ -590,7 +704,7 @@ print('removed')
 
  if [ "$count" -gt 0 ]; then
  ok "Removed $count server(s) from $MCP_CONFIG."
- info "Restart Cursor to apply changes."
+ _restart_hint
  fi
 }
 
@@ -641,6 +755,49 @@ with open(mcp_path, 'w', encoding='utf-8') as f:
  _credentials_apply
 }
 
+# ── Remove symlinks managed by this repo ─────────────────────────────────────
+
+clean_links() {
+ local removed=0
+ local t
+
+ if [ -d "$SKILLS_DIR" ]; then
+ for link in "$SKILLS_DIR"/*; do
+ [ -e "$link" ] || continue
+ [ -L "$link" ] || continue
+ t=$(readlink "$link" || true)
+ case "$t" in
+ "$REPO_DIR"/*)
+ rm "$link"
+ ok "Removed skill link: $(basename "$link")"
+ removed=$((removed + 1))
+ ;;
+ esac
+ done
+ fi
+
+ if [ -d "$RULES_DIR" ]; then
+ for link in "$RULES_DIR"/*.mdc; do
+ [ -e "$link" ] || continue
+ [ -L "$link" ] || continue
+ t=$(readlink "$link" || true)
+ case "$t" in
+ "$REPO_DIR"/*)
+ rm "$link"
+ ok "Removed rule link: $(basename "$link")"
+ removed=$((removed + 1))
+ ;;
+ esac
+ done
+ fi
+
+ if [ "$removed" -eq 0 ]; then
+ info "No ai-apparatus skill or rule symlinks found under $SKILLS_DIR / $RULES_DIR"
+ else
+ ok "Removed $removed symlink(s). MCP entries are unchanged; use mcp-remove if needed."
+ fi
+}
+
 # ── Main ─────────────────────────────────────────────────────────────────────
 
 usage() {
@@ -651,7 +808,8 @@ Commands:
  install Clone repo, link skills, install session hook (first-time setup)
  update Pull latest, re-link skills, refresh MCP configs (session hook)
  list Show available skills and install status
- hook Install the session hook only
+ hook Install the Cursor session hook only
+ clean-links Remove skill and rule symlinks created from this repo (MCP untouched)
 
 MCP Servers:
  mcp-list Show available MCP servers and install status
@@ -659,20 +817,27 @@ MCP Servers:
  mcp-remove Remove MCP server(s): mcp-remove <name> [name...]
 
 Environment:
+ AI_APPARATUS_AGENT Agent preset: cursor | claude-desktop | claude-code | vscode | copilot | generic
  AI_APPARATUS_DIR Override repo location (default: ~/.local/share/ai-apparatus)
  AI_APPARATUS_CREDENTIALS Override secrets YAML (default: ~/.config/ai-apparatus/credentials.yml)
+ AI_APPARATUS_SKILLS_DIR / AI_APPARATUS_RULES_DIR / AI_APPARATUS_MCP_CONFIG
+ Override install paths (optional; bypasses preset layout)
+
+A successful install persists AI_APPARATUS_AGENT to ~/.config/ai-apparatus/agent
+so non-interactive updates (e.g. Cursor hook) use the same layout.
 EOF
 }
 
 main() {
  case "${1:-install}" in
- install) clone && pull && link_skills && link_rules && install_hook ;;
- update) pull && link_skills && link_rules && mcp_update ;;
+ install) clone && pull && link_skills && link_rules && install_hook && _persist_agent ;;
+ update) pull && link_skills && link_rules && mcp_update && _persist_agent ;;
  list) list ;;
  mcp-list) mcp_list ;;
  mcp-install) shift; mcp_install "$@" ;;
  mcp-remove) shift; mcp_remove "$@" ;;
  hook) install_hook ;;
+ clean-links) clean_links ;;
  -h|--help|help) usage ;;
  *) err "Unknown command: $1"; usage; exit 1 ;;
  esac
